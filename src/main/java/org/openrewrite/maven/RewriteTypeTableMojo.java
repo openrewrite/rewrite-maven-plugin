@@ -30,7 +30,6 @@ import java.nio.file.Paths;
 import java.util.Set;
 
 import static java.nio.file.Files.exists;
-import static java.util.Collections.singleton;
 
 /**
  * Create a TypeTable in `src/main/resources/META-INF/rewrite/classpath.tsv.zip` for `rewrite.recipeArtifactCoordinates`.
@@ -51,13 +50,12 @@ public class RewriteTypeTableMojo extends AbstractRewriteMojo {
         }
 
         try (TypeTable.Writer writer = TypeTable.newWriter(Files.newOutputStream(tsvFile))) {
+            ArtifactResolver resolver = new ArtifactResolver(repositorySystem, mavenSession);
             for (String recipeArtifactCoordinate : recipeArtifactCoordinates) {
-                // Resolve per GAV, to handle multiple versions of the same artifact
-                for (Artifact artifact : resolveArtifacts(recipeArtifactCoordinate)) {
-                    writer.jar(artifact.getGroupId(), artifact.getArtifactId(), artifact.getVersion())
-                            .write(artifact.getFile().toPath());
-                    getLog().info(String.format("Wrote %s", artifact));
-                }
+                Artifact artifact = resolver.resolveArtifact(resolver.createArtifact(recipeArtifactCoordinate));
+                writer.jar(artifact.getGroupId(), artifact.getArtifactId(), artifact.getVersion())
+                        .write(artifact.getFile().toPath());
+                getLog().info(String.format("Wrote %s", artifact));
             }
             getLog().info("Wrote " + project.getBasedir().toPath().relativize(tsvFile));
 
@@ -65,11 +63,4 @@ public class RewriteTypeTableMojo extends AbstractRewriteMojo {
             throw new MojoExecutionException("Unable to generate TypeTable", e);
         }
     }
-
-    private Set<Artifact> resolveArtifacts(String recipeArtifactCoordinate) throws MojoExecutionException {
-        ArtifactResolver resolver = new ArtifactResolver(repositorySystem, mavenSession);
-        Artifact artifact = resolver.createArtifact(recipeArtifactCoordinate);
-        return resolver.resolveArtifactsAndDependencies(singleton(artifact));
-    }
-
 }

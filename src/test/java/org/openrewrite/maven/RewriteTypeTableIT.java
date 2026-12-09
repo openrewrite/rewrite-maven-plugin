@@ -37,6 +37,10 @@ class RewriteTypeTableIT {
             "contains guava 33.3.1-jre")
           .matches(logLines -> logLines.stream().anyMatch(line -> line.contains("Wrote com.google.guava:guava:jar:32.0.0-jre")),
             "contains guava 32.0.0-jre")
+          .matches(logLines -> logLines.stream().noneMatch(line -> line.contains("Wrote com.google.guava:failureaccess")),
+            "does not contain transitive dependency failureaccess")
+          .matches(logLines -> logLines.stream().noneMatch(line -> line.contains("Wrote com.google.errorprone:error_prone_annotations")),
+            "does not contain transitive dependency error_prone_annotations")
           .matches(logLines -> logLines.stream().anyMatch(line -> line.contains("Wrote %s".formatted(separatorsToSystem("src/main/resources/META-INF/rewrite/classpath.tsv.gz")))),
             "write classpath.tsv.gz");
         assertThat(result).out().error().isEmpty();
