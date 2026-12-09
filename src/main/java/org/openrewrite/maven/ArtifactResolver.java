@@ -25,6 +25,8 @@ import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.collection.CollectRequest;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.repository.RemoteRepository;
+import org.eclipse.aether.resolution.ArtifactRequest;
+import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.aether.resolution.ArtifactResult;
 import org.eclipse.aether.resolution.DependencyRequest;
 import org.eclipse.aether.resolution.DependencyResolutionException;
@@ -57,6 +59,15 @@ public class ArtifactResolver {
         }
 
         return new DefaultArtifact(parts[0], parts[1], null, "jar", parts[2]);
+    }
+
+    public Artifact resolveArtifact(Artifact artifact) throws MojoExecutionException {
+        try {
+            ArtifactRequest request = new ArtifactRequest(artifact, remoteRepositories, null);
+            return repositorySystem.resolveArtifact(repositorySystemSession, request).getArtifact();
+        } catch (ArtifactResolutionException e) {
+            throw new MojoExecutionException("Failed to resolve artifact " + artifact, e);
+        }
     }
 
     public Set<Artifact> resolveArtifactsAndDependencies(Set<Artifact> artifacts) throws MojoExecutionException {
