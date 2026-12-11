@@ -699,7 +699,8 @@ public class MavenMojoProjectParser {
             mavenSession.getProjectDependencyGraph().getUpstreamProjects(mavenProject, true).forEach(p -> collectPoms(p, allPoms, mavenExecutionContext));
         }
 
-        MavenParser.Builder mavenParserBuilder = MavenParser.builder();
+        // The super POM differs by Maven version: Maven 3.10's sets default encodings and an output timestamp
+        MavenParser.Builder mavenParserBuilder = MavenParser.builder().mavenVersion(buildTool.getVersion());
         mavenParserBuilder.property("basedir", topLevelProject.getBasedir().getAbsoluteFile().getParent());
         mavenParserBuilder.property("project.basedir", topLevelProject.getBasedir().getAbsoluteFile().getParent());
         topLevelProject.getActiveProfiles().forEach(it -> mavenParserBuilder.activeProfiles(it.getId()));
