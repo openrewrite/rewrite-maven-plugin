@@ -121,7 +121,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.exclusions")
     @Nullable
-    private LinkedHashSet<String> exclusions;
+    private Set<String> exclusions;
 
     protected Set<String> getExclusions() {
         return getCleanedSet(exclusions);
@@ -134,7 +134,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.plainTextMasks")
     @Nullable
-    private LinkedHashSet<String> plainTextMasks;
+    private Set<String> plainTextMasks;
 
     /**
      * Files to parse as plain text in addition to the default masks, as glob patterns like those of {@code exclusions}.
@@ -142,7 +142,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.additionalPlainTextMasks")
     @Nullable
-    private LinkedHashSet<String> additionalPlainTextMasks;
+    private Set<String> additionalPlainTextMasks;
 
     protected Set<String> getPlainTextMasks() {
         Set<String> masks = getCleanedSet(plainTextMasks);
@@ -247,7 +247,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.recipeArtifactCoordinates")
     @Nullable
-    private LinkedHashSet<String> recipeArtifactCoordinates;
+    private Set<String> recipeArtifactCoordinates;
 
     @Nullable
     private volatile Set<String> computedRecipes;

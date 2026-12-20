@@ -41,8 +41,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 
-import static java.util.Collections.sort;
-
 @SuppressWarnings("NotNullFieldNotInitialized")
 public abstract class AbstractRewriteMojo extends ConfigurableRewriteMojo {
 
@@ -159,7 +157,7 @@ public abstract class AbstractRewriteMojo extends ConfigurableRewriteMojo {
 
         if (!baseFolders.isEmpty()) {
             List<Path> sortedPaths = new ArrayList<>(baseFolders);
-            sort(sortedPaths);
+            sortedPaths.sort(null);
             return sortedPaths.get(0);
         }
         return Paths.get(mavenSession.getExecutionRootDirectory());
