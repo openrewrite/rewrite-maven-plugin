@@ -15,52 +15,21 @@
  */
 package org.openrewrite.maven;
 
-import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.ResolutionScope;
-import org.eclipse.aether.artifact.Artifact;
-import org.openrewrite.java.internal.parser.TypeTable;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Set;
-
-import static java.nio.file.Files.exists;
 
 /**
- * Create a TypeTable in `src/main/resources/META-INF/rewrite/classpath.tsv.zip` for `rewrite.recipeArtifactCoordinates`.
+ * Create a TypeTable in {@code src/main/resources/META-INF/rewrite/classpath.tsv.gz} for {@code rewrite.recipeArtifactCoordinates}.
  * {@code ./mvnw rewrite:typetable}
  */
 @Execute(phase = LifecyclePhase.GENERATE_RESOURCES)
 @Mojo(name = "typetable", requiresDependencyResolution = ResolutionScope.TEST, defaultPhase = LifecyclePhase.GENERATE_RESOURCES)
-public class RewriteTypeTableMojo extends AbstractRewriteMojo {
+public class RewriteTypeTableMojo extends AbstractRewriteTypeTableMojo {
 
     @Override
-    public void execute() throws MojoExecutionException {
-        Set<String> recipeArtifactCoordinates = getRecipeArtifactCoordinates();
-        String srcMainResources = project.getResources().get(0).getDirectory();
-        Path tsvFile = Paths.get(srcMainResources).resolve(TypeTable.DEFAULT_RESOURCE_PATH);
-        Path parentFile = tsvFile.getParent();
-        if (!parentFile.toFile().mkdirs() && !exists(parentFile)) {
-            throw new MojoExecutionException("Unable to create " + parentFile);
-        }
-
-        try (TypeTable.Writer writer = TypeTable.newWriter(Files.newOutputStream(tsvFile))) {
-            ArtifactResolver resolver = new ArtifactResolver(repositorySystem, mavenSession);
-            for (String recipeArtifactCoordinate : recipeArtifactCoordinates) {
-                Artifact artifact = resolver.resolveArtifact(resolver.createArtifact(recipeArtifactCoordinate));
-                writer.jar(artifact.getGroupId(), artifact.getArtifactId(), artifact.getVersion())
-                        .write(artifact.getFile().toPath());
-                getLog().info(String.format("Wrote %s", artifact));
-            }
-            getLog().info("Wrote " + project.getBasedir().toPath().relativize(tsvFile));
-
-        } catch (IOException e) {
-            throw new MojoExecutionException("Unable to generate TypeTable", e);
-        }
+    protected String getResourceDirectory() {
+        return project.getResources().get(0).getDirectory();
     }
 }

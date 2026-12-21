@@ -19,6 +19,7 @@ import com.soebes.itf.jupiter.extension.*;
 import com.soebes.itf.jupiter.maven.MavenExecutionResult;
 
 import static com.soebes.itf.extension.assertj.MavenITAssertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.PathUtils.separatorsToSystem;
 
 @MavenJupiterExtension
@@ -42,6 +43,21 @@ class RewriteTypeTableIT {
           .matches(logLines -> logLines.stream().noneMatch(line -> line.contains("Wrote com.google.errorprone:error_prone_annotations")),
             "does not contain transitive dependency error_prone_annotations")
           .matches(logLines -> logLines.stream().anyMatch(line -> line.contains("Wrote %s".formatted(separatorsToSystem("src/main/resources/META-INF/rewrite/classpath.tsv.gz")))),
+            "write classpath.tsv.gz");
+        assertThat(result).out().error().isEmpty();
+    }
+
+    @MavenTest
+    void typetable_test(MavenExecutionResult result) {
+        assertThat(result)
+          .isSuccessful()
+          .project().has("src/test/resources/META-INF/rewrite");
+        assertThat(result.getMavenProjectResult().getTargetProjectDirectory().resolve("src/main/resources/META-INF/rewrite"))
+          .doesNotExist();
+        assertThat(result).out().info()
+          .matches(logLines -> logLines.stream().anyMatch(line -> line.contains("Wrote com.google.guava:guava:jar:33.3.1-jre")),
+            "contains guava 33.3.1-jre")
+          .matches(logLines -> logLines.stream().anyMatch(line -> line.contains("Wrote %s".formatted(separatorsToSystem("src/test/resources/META-INF/rewrite/classpath.tsv.gz")))),
             "write classpath.tsv.gz");
         assertThat(result).out().error().isEmpty();
     }
