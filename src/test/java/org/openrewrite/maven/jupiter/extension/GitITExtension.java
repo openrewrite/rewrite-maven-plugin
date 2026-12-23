@@ -27,7 +27,7 @@ class GitITExtension implements BeforeEachCallback {
     @Override
     public void beforeEach(ExtensionContext context) throws Exception {
         Class<?> testClass = context.getTestClass()
-          .orElseThrow(() -> new ExtensionConfigurationException("MavenITExtension is only supported for classes."));
+                .orElseThrow(() -> new ExtensionConfigurationException("MavenITExtension is only supported for classes."));
         Method methodName = context.getTestMethod().orElseThrow(() -> new IllegalStateException("No method given"));
 
         Path targetTestClassesDirectory = getTargetDir().resolve("maven-it");

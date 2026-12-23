@@ -46,8 +46,8 @@ import static org.openrewrite.java.style.CheckstyleConfigLoader.loadCheckstyleCo
 public abstract class ConfigurableRewriteMojo extends AbstractMojo {
 
     private static final String CHECKSTYLE_DOCTYPE = "module PUBLIC " +
-                                                     "\"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN\" " +
-                                                     "\"https://checkstyle.org/dtds/configuration_1_3.dtd\"";
+            "\"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN\" " +
+            "\"https://checkstyle.org/dtds/configuration_1_3.dtd\"";
 
     /**
      * The OpenRewrite YAML configuration file, as a path or an {@code http(s)} URL.

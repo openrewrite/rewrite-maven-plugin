@@ -182,22 +182,22 @@ public class MavenMojoProjectParser {
         }
         //If running across all projects, iterate and parse source files from each project
         Map<MavenProject, List<Marker>> projectProvenances = mavenSession.getProjects().stream()
-          .collect(toMap(Function.identity(), this::generateProvenance));
+                .collect(toMap(Function.identity(), this::generateProvenance));
         Map<MavenProject, Xml.Document> projectMap = parseMaven(mavenSession.getProjects(), projectProvenances, ctx);
         return mavenSession.getProjects().stream()
-          .flatMap(project -> {
-              List<Marker> projectProvenance = projectProvenances.get(project);
-              try {
-                  Xml.@Nullable Document maven = projectMap.get(project);
-                  return listSourceFiles(project, maven, projectProvenance, Arrays.asList(MAIN, TEST), ctx);
-              } catch (DependencyResolutionRequiredException | MojoExecutionException e) {
-                  throw sneakyThrow(e);
-              }
-          });
+                .flatMap(project -> {
+                    List<Marker> projectProvenance = projectProvenances.get(project);
+                    try {
+                        Xml.@Nullable Document maven = projectMap.get(project);
+                        return listSourceFiles(project, maven, projectProvenance, Arrays.asList(MAIN, TEST), ctx);
+                    } catch (DependencyResolutionRequiredException | MojoExecutionException e) {
+                        throw sneakyThrow(e);
+                    }
+                });
     }
 
     private Stream<SourceFile> listSourceFiles(MavenProject mavenProject, Xml.@Nullable Document maven, List<Marker> projectProvenance, List<MavenScope> scopes,
-                ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException {
+                                               ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException {
         Stream<SourceFile> sourceFiles = Stream.empty();
         Set<Path> parsedPaths = new HashSet<>();
 
@@ -365,15 +365,15 @@ public class MavenMojoProjectParser {
     private List<Marker> generateProvenance(MavenProject mavenProject) {
         BuildEnvironment buildEnvironment = BuildEnvironment.build(System::getenv);
         return Stream.of(
-                        buildEnvironment,
-                        gitProvenance(baseDir, buildEnvironment),
-                        OperatingSystemProvenance.current(),
-                        buildTool,
-                        new JavaProject(randomId(), mavenProject.getName(), new JavaProject.Publication(
-                                mavenProject.getGroupId(),
-                                mavenProject.getArtifactId(),
-                                mavenProject.getVersion()
-                        )))
+                buildEnvironment,
+                gitProvenance(baseDir, buildEnvironment),
+                OperatingSystemProvenance.current(),
+                buildTool,
+                new JavaProject(randomId(), mavenProject.getName(), new JavaProject.Publication(
+                        mavenProject.getGroupId(),
+                        mavenProject.getArtifactId(),
+                        mavenProject.getVersion()
+                )))
                 .filter(Objects::nonNull)
                 .collect(toList());
     }
@@ -1111,12 +1111,12 @@ public class MavenMojoProjectParser {
         if (mavenProject.getParent() == null) {
             OmniParser omniParser = omniParser(parsedPaths, mavenProject);
             List<Path> mavenWrapperFiles = Stream.of(
-                            Paths.get(MVN_JVM_CONFIG),
-                            Paths.get(MVN_MAVEN_CONFIG),
-                            MavenWrapper.WRAPPER_BATCH_LOCATION,
-                            MavenWrapper.WRAPPER_JAR_LOCATION,
-                            MavenWrapper.WRAPPER_PROPERTIES_LOCATION,
-                            MavenWrapper.WRAPPER_SCRIPT_LOCATION)
+                    Paths.get(MVN_JVM_CONFIG),
+                    Paths.get(MVN_MAVEN_CONFIG),
+                    MavenWrapper.WRAPPER_BATCH_LOCATION,
+                    MavenWrapper.WRAPPER_JAR_LOCATION,
+                    MavenWrapper.WRAPPER_PROPERTIES_LOCATION,
+                    MavenWrapper.WRAPPER_SCRIPT_LOCATION)
                     .map(Path::toAbsolutePath)
                     .filter(Files::exists)
                     .filter(it -> !isExcluded(repository, dirCache(), exclusions, it))
@@ -1136,13 +1136,13 @@ public class MavenMojoProjectParser {
 
     private OmniParser omniParser(Set<Path> parsedPaths, MavenProject mavenProject) {
         return OmniParser.builder(
-                        OmniParser.defaultResourceParsers(),
-                        PlainTextParser.builder()
-                                .plainTextMasks(baseDir, plainTextMasks)
-                                .build(),
-                        QuarkParser.builder().build()
-                )
-                .exclusionMatchers(pathMatchers(baseDir, mergeExclusions(mavenProject)))
+                OmniParser.defaultResourceParsers(),
+                PlainTextParser.builder()
+                        .plainTextMasks(baseDir, plainTextMasks)
+                        .build(),
+                QuarkParser.builder().build()
+        )
+        .exclusionMatchers(pathMatchers(baseDir, mergeExclusions(mavenProject)))
                 .exclusions(parsedPaths)
                 .sizeThresholdMb(sizeThresholdMb)
                 .build();

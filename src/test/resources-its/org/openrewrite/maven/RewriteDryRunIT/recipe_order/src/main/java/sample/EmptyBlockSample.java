@@ -19,14 +19,14 @@ public class EmptyBlockSample {
     }
 
     public void lotsOfIfs() {
-        if(sideEffect() == 1) {}
-        if(sideEffect() == sideEffect()) {}
+        if (sideEffect() == 1) {}
+        if (sideEffect() == sideEffect()) {}
         int n;
-        if((n = sideEffect()) == 1) {}
-        if((n /= sideEffect()) == 1) {}
-        if(new EmptyBlockSample().n == 1) {}
-        if(!boolSideEffect()) {}
-        if(1 == 2) {}
+        if ((n = sideEffect()) == 1) {}
+        if ((n /= sideEffect()) == 1) {}
+        if (new EmptyBlockSample().n == 1) {}
+        if (!boolSideEffect()) {}
+        if (1 == 2) {}
     }
 
     public void emptyTry() {

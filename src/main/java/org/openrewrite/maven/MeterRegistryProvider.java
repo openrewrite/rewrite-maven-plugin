@@ -42,7 +42,7 @@ public class MeterRegistryProvider implements AutoCloseable {
     }
 
     private MeterRegistry buildRegistry() {
-       if ("LOG".equals(destination)) {
+        if ("LOG".equals(destination)) {
             return new MavenLoggingMeterRegistry(log);
         }
 

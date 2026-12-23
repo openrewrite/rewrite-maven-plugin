@@ -66,9 +66,9 @@ public class AbstractRewriteDryRunMojo extends AbstractRewriteBaseRunMojo {
         // is being run on the last project.
         if (!runPerSubmodule && !allProjectsMarked()) {
             getLog().info("REWRITE: Delaying execution to the end of multi-module project for " +
-                project.getGroupId() + ":" +
-                project.getArtifactId()+ ":" +
-                project.getVersion());
+                    project.getGroupId() + ":" +
+                    project.getArtifactId() + ":" +
+                    project.getVersion());
             return;
         }
 
@@ -94,16 +94,16 @@ public class AbstractRewriteDryRunMojo extends AbstractRewriteBaseRunMojo {
             for (Result result : results.generated) {
                 assert result.getAfter() != null;
                 getLog().warn("These recipes would generate a new file " +
-                              result.getAfter().getSourcePath() +
-                              ":");
+                        result.getAfter().getSourcePath() +
+                        ":");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
             for (Result result : results.deleted) {
                 assert result.getBefore() != null;
                 getLog().warn("These recipes would delete a file " +
-                              result.getBefore().getSourcePath() +
-                              ":");
+                        result.getBefore().getSourcePath() +
+                        ":");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
@@ -111,16 +111,16 @@ public class AbstractRewriteDryRunMojo extends AbstractRewriteBaseRunMojo {
                 assert result.getBefore() != null;
                 assert result.getAfter() != null;
                 getLog().warn("These recipes would move a file from " +
-                              result.getBefore().getSourcePath() + " to " +
-                              result.getAfter().getSourcePath() + ":");
+                        result.getBefore().getSourcePath() + " to " +
+                        result.getAfter().getSourcePath() + ":");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
             for (Result result : results.refactoredInPlace) {
                 assert result.getBefore() != null;
                 getLog().warn("These recipes would make changes to " +
-                              result.getBefore().getSourcePath() +
-                              ":");
+                        result.getBefore().getSourcePath() +
+                        ":");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
@@ -142,10 +142,10 @@ public class AbstractRewriteDryRunMojo extends AbstractRewriteBaseRunMojo {
             Path patchFile = outPath.resolve("rewrite.patch");
             try (BufferedWriter writer = Files.newBufferedWriter(patchFile)) {
                 Stream.concat(
-                                Stream.concat(results.generated.stream(), results.deleted.stream()),
-                                Stream.concat(results.moved.stream(), results.refactoredInPlace.stream())
-                        )
-                        .map(Result::diff)
+                        Stream.concat(results.generated.stream(), results.deleted.stream()),
+                        Stream.concat(results.moved.stream(), results.refactoredInPlace.stream())
+                )
+                .map(Result::diff)
                         .forEach(diff -> {
                             try {
                                 writer.write(diff + "\n");
