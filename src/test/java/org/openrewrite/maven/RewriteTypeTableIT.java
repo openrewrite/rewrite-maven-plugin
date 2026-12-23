@@ -68,10 +68,12 @@ class RewriteTypeTableIT {
           .isSuccessful()
           .project().has("src/main/resources/META-INF/rewrite");
         assertThat(result).out().info()
-          .filteredOn(line -> line.contains("Wrote com.google.guava:guava"))
+          .filteredOn(line -> line.contains(":jar:"))
           .containsExactlyInAnyOrder(
             "Wrote com.google.guava:guava:jar:31.1-jre",
-            "Wrote com.google.guava:guava:jar:32.0.0-jre");
+            "Wrote com.google.guava:guava:jar:32.0.0-jre",
+            "Wrote org.junit.jupiter:junit-jupiter-api:jar:5.12.2",
+            "Wrote org.junit.jupiter:junit-jupiter-api:jar:5.11.0-RC1");
         assertThat(result).out().error().isEmpty();
     }
 

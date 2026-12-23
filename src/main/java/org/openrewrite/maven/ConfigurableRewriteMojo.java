@@ -244,8 +244,9 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
     /**
      * Recipe artifacts to add, as {@code groupId:artifactId:version} coordinates, instead of or in addition to plugin dependencies.
      * These are resolved from the repositories of the project rather than its plugin repositories.
-     * The version can be a range, such as {@code [1.0,2.0)}, which selects the highest matching version. As commas also separate
-     * coordinates, a range containing a comma must be configured in its own child element, not in a comma separated list or property.
+     * The version can be a range, such as {@code [1.0,2.0)}, which selects the highest matching version. The typetable goals
+     * only select a pre-release when the range contains no release. As commas also separate coordinates, a range containing a comma
+     * must be configured in its own child element, not in a comma separated list or property.
      */
     @Parameter(property = "rewrite.recipeArtifactCoordinates")
     @Nullable

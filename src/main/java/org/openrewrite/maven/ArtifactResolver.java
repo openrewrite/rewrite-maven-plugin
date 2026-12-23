@@ -40,12 +40,16 @@ import org.eclipse.aether.version.Version;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static java.util.stream.Collectors.toList;
 
 public class ArtifactResolver {
+    private static final Pattern PRE_RELEASE = Pattern.compile(
+            "(?i).*[.-](snapshot|alpha|beta|preview|ea|m[.-]?\\d+|rc|cr)(?![a-z]).*");
+
     private final RepositorySystem repositorySystem;
     private final RepositorySystemSession repositorySystemSession;
     private final List<RemoteRepository> remoteRepositories;
@@ -78,14 +82,24 @@ public class ArtifactResolver {
         try {
             VersionRangeRequest request = new VersionRangeRequest(artifact, remoteRepositories, null);
             VersionRangeResult result = repositorySystem.resolveVersionRange(repositorySystemSession, request);
-            Version highestVersion = result.getHighestVersion();
-            if (highestVersion == null) {
+            if (result.getHighestVersion() == null) {
                 throw noVersionsAvailable(artifact, result);
             }
-            return artifact.setVersion(highestVersion.toString());
+            return artifact.setVersion(highestReleaseOrElsePreRelease(result));
         } catch (VersionRangeResolutionException e) {
             throw new MojoExecutionException("Failed to resolve version range of " + artifact, e);
         }
+    }
+
+    private static String highestReleaseOrElsePreRelease(VersionRangeResult result) {
+        List<Version> ascendingVersions = result.getVersions();
+        for (int i = ascendingVersions.size() - 1; i >= 0; i--) {
+            String version = ascendingVersions.get(i).toString();
+            if (!PRE_RELEASE.matcher(version).matches()) {
+                return version;
+            }
+        }
+        return result.getHighestVersion().toString();
     }
 
     private static MojoExecutionException noVersionsAvailable(Artifact artifact, VersionRangeResult result) {
