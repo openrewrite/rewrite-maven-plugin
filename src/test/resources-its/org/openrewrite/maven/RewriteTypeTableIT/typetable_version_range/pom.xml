@@ -24,7 +24,7 @@
                                 <coordinate>com.google.guava:guava:31.1-jre</coordinate>
                                 <coordinate>com.google.guava:guava:[32.0.0-jre]</coordinate>
                                 <coordinate>org.junit.jupiter:junit-jupiter-api:[5.12,5.13)</coordinate>
-                                <coordinate>org.junit.jupiter:junit-jupiter-api:[5.13.0-RC1]</coordinate>
+                                <coordinate>org.junit.jupiter:junit-jupiter-api:[5.11.0-RC1]</coordinate>
                             </recipeArtifactCoordinates>
                         </configuration>
                         <executions>

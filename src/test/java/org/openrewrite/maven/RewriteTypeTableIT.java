@@ -73,7 +73,7 @@ class RewriteTypeTableIT {
             "Wrote com.google.guava:guava:jar:31.1-jre",
             "Wrote com.google.guava:guava:jar:32.0.0-jre",
             "Wrote org.junit.jupiter:junit-jupiter-api:jar:5.12.2",
-            "Wrote org.junit.jupiter:junit-jupiter-api:jar:5.13.0-RC1");
+            "Wrote org.junit.jupiter:junit-jupiter-api:jar:5.11.0-RC1");
         assertThat(result).out().error().isEmpty();
     }
 
