@@ -31,7 +31,10 @@ import org.eclipse.aether.resolution.ArtifactResult;
 import org.eclipse.aether.resolution.DependencyRequest;
 import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.eclipse.aether.resolution.DependencyResult;
+import org.eclipse.aether.resolution.VersionRangeRequest;
+import org.eclipse.aether.resolution.VersionRangeResolutionException;
 import org.eclipse.aether.util.artifact.JavaScopes;
+import org.eclipse.aether.version.Version;
 
 import java.util.HashSet;
 import java.util.List;
@@ -63,10 +66,23 @@ public class ArtifactResolver {
 
     public Artifact resolveArtifact(Artifact artifact) throws MojoExecutionException {
         try {
-            ArtifactRequest request = new ArtifactRequest(artifact, remoteRepositories, null);
+            ArtifactRequest request = new ArtifactRequest(resolveVersionRange(artifact), remoteRepositories, null);
             return repositorySystem.resolveArtifact(repositorySystemSession, request).getArtifact();
         } catch (ArtifactResolutionException e) {
             throw new MojoExecutionException("Failed to resolve artifact " + artifact, e);
+        }
+    }
+
+    private Artifact resolveVersionRange(Artifact artifact) throws MojoExecutionException {
+        try {
+            VersionRangeRequest request = new VersionRangeRequest(artifact, remoteRepositories, null);
+            Version highestVersion = repositorySystem.resolveVersionRange(repositorySystemSession, request).getHighestVersion();
+            if (highestVersion == null) {
+                throw new MojoExecutionException("No versions available for " + artifact + " within specified range");
+            }
+            return artifact.setVersion(highestVersion.toString());
+        } catch (VersionRangeResolutionException e) {
+            throw new MojoExecutionException("Failed to resolve version range of " + artifact, e);
         }
     }
 
