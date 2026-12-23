@@ -46,7 +46,8 @@ public abstract class AbstractRewriteTypeTableMojo extends AbstractRewriteMojo {
         try (TypeTable.Writer writer = TypeTable.newWriter(Files.newOutputStream(tsvFile))) {
             ArtifactResolver resolver = new ArtifactResolver(repositorySystem, mavenSession);
             for (String recipeArtifactCoordinate : recipeArtifactCoordinates) {
-                Artifact artifact = resolver.resolveArtifact(resolver.createArtifact(recipeArtifactCoordinate));
+                Artifact artifact = resolver.resolveArtifact(
+                        resolver.resolveVersionRange(resolver.createArtifact(recipeArtifactCoordinate)));
                 writer.jar(artifact.getGroupId(), artifact.getArtifactId(), artifact.getVersion())
                         .write(artifact.getFile().toPath());
                 getLog().info(String.format("Wrote %s", artifact));

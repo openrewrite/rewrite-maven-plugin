@@ -62,4 +62,14 @@ class RewriteTypeTableIT {
         assertThat(result).out().error().isEmpty();
     }
 
+    @MavenTest
+    void typetable_version_range(MavenExecutionResult result) {
+        assertThat(result).isSuccessful();
+        assertThat(result).out().info()
+          .contains(
+            "Wrote com.google.guava:guava:jar:32.0.1-jre",
+            "Wrote org.junit.jupiter:junit-jupiter-api:jar:5.12.2");
+        assertThat(result).out().error().isEmpty();
+    }
+
 }

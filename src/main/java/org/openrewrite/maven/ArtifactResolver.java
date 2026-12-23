@@ -31,17 +31,24 @@ import org.eclipse.aether.resolution.ArtifactResult;
 import org.eclipse.aether.resolution.DependencyRequest;
 import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.eclipse.aether.resolution.DependencyResult;
+import org.eclipse.aether.resolution.VersionRangeRequest;
+import org.eclipse.aether.resolution.VersionRangeResolutionException;
 import org.eclipse.aether.util.artifact.JavaScopes;
+import org.eclipse.aether.version.Version;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static java.util.stream.Collectors.toList;
 
 public class ArtifactResolver {
+    private static final Pattern PRE_RELEASE = Pattern.compile(
+            "(?i).*[.-](snapshot|alpha|beta|preview|ea|m[.-]?\\d+|rc|cr)(?![a-z]).*");
+
     private final RepositorySystem repositorySystem;
     private final RepositorySystemSession repositorySystemSession;
     private final List<RemoteRepository> remoteRepositories;
@@ -68,6 +75,29 @@ public class ArtifactResolver {
         } catch (ArtifactResolutionException e) {
             throw new MojoExecutionException("Failed to resolve artifact " + artifact, e);
         }
+    }
+
+    /**
+     * Replaces a version range, such as {@code [17,18)} or {@code [17.*]}, with the highest release it contains.
+     */
+    public Artifact resolveVersionRange(Artifact artifact) throws MojoExecutionException {
+        String range = artifact.getVersion();
+        if (!range.startsWith("[") && !range.startsWith("(")) {
+            return artifact;
+        }
+        try {
+            List<Version> versions = repositorySystem.resolveVersionRange(repositorySystemSession,
+                    new VersionRangeRequest(artifact, remoteRepositories, null)).getVersions();
+            for (int i = versions.size() - 1; i >= 0; i--) {
+                String version = versions.get(i).toString();
+                if (!PRE_RELEASE.matcher(version).matches()) {
+                    return artifact.setVersion(version);
+                }
+            }
+        } catch (VersionRangeResolutionException e) {
+            throw new MojoExecutionException("Failed to resolve version range " + artifact, e);
+        }
+        throw new MojoExecutionException("Found no release for version range " + artifact);
     }
 
     public Set<Artifact> resolveArtifactsAndDependencies(Set<Artifact> artifacts) throws MojoExecutionException {
