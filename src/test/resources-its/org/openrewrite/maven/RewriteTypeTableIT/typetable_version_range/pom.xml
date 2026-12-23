@@ -21,6 +21,7 @@
                         <configuration>
                             <recipeArtifactCoordinates>
                                 <coordinate>com.google.guava:guava:[31.0-jre,31.1-jre]</coordinate>
+                                <coordinate>com.google.guava:guava:31.1-jre</coordinate>
                                 <coordinate>com.google.guava:guava:[32.0.0-jre]</coordinate>
                             </recipeArtifactCoordinates>
                         </configuration>

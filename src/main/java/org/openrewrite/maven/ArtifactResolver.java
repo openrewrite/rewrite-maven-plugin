@@ -33,6 +33,7 @@ import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.eclipse.aether.resolution.DependencyResult;
 import org.eclipse.aether.resolution.VersionRangeRequest;
 import org.eclipse.aether.resolution.VersionRangeResolutionException;
+import org.eclipse.aether.resolution.VersionRangeResult;
 import org.eclipse.aether.util.artifact.JavaScopes;
 import org.eclipse.aether.version.Version;
 
@@ -76,14 +77,25 @@ public class ArtifactResolver {
     private Artifact resolveVersionRange(Artifact artifact) throws MojoExecutionException {
         try {
             VersionRangeRequest request = new VersionRangeRequest(artifact, remoteRepositories, null);
-            Version highestVersion = repositorySystem.resolveVersionRange(repositorySystemSession, request).getHighestVersion();
+            VersionRangeResult result = repositorySystem.resolveVersionRange(repositorySystemSession, request);
+            Version highestVersion = result.getHighestVersion();
             if (highestVersion == null) {
-                throw new MojoExecutionException("No versions available for " + artifact + " within specified range");
+                throw noVersionsAvailable(artifact, result);
             }
             return artifact.setVersion(highestVersion.toString());
         } catch (VersionRangeResolutionException e) {
             throw new MojoExecutionException("Failed to resolve version range of " + artifact, e);
         }
+    }
+
+    private static MojoExecutionException noVersionsAvailable(Artifact artifact, VersionRangeResult result) {
+        StringBuilder message = new StringBuilder("No versions available for " + artifact + " within specified range");
+        for (Exception repositoryFailure : result.getExceptions()) {
+            message.append("\n  ").append(repositoryFailure.getMessage());
+        }
+        MojoExecutionException exception = new MojoExecutionException(message.toString());
+        result.getExceptions().forEach(exception::addSuppressed);
+        return exception;
     }
 
     public Set<Artifact> resolveArtifactsAndDependencies(Set<Artifact> artifacts) throws MojoExecutionException {
