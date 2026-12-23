@@ -62,4 +62,17 @@ class RewriteTypeTableIT {
         assertThat(result).out().error().isEmpty();
     }
 
+    @MavenTest
+    void typetable_version_range(MavenExecutionResult result) {
+        assertThat(result)
+          .isSuccessful()
+          .project().has("src/main/resources/META-INF/rewrite");
+        assertThat(result).out().info()
+          .filteredOn(line -> line.contains("Wrote com.google.guava:guava"))
+          .containsExactlyInAnyOrder(
+            "Wrote com.google.guava:guava:jar:31.1-jre",
+            "Wrote com.google.guava:guava:jar:32.0.0-jre");
+        assertThat(result).out().error().isEmpty();
+    }
+
 }

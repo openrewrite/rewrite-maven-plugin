@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.Set;
 
 import static java.nio.file.Files.exists;
@@ -45,8 +46,12 @@ public abstract class AbstractRewriteTypeTableMojo extends AbstractRewriteMojo {
 
         try (TypeTable.Writer writer = TypeTable.newWriter(Files.newOutputStream(tsvFile))) {
             ArtifactResolver resolver = new ArtifactResolver(repositorySystem, mavenSession);
+            Set<String> written = new HashSet<>();
             for (String recipeArtifactCoordinate : recipeArtifactCoordinates) {
                 Artifact artifact = resolver.resolveArtifact(resolver.createArtifact(recipeArtifactCoordinate));
+                if (!written.add(artifact.toString())) {
+                    continue;
+                }
                 writer.jar(artifact.getGroupId(), artifact.getArtifactId(), artifact.getVersion())
                         .write(artifact.getFile().toPath());
                 getLog().info(String.format("Wrote %s", artifact));
