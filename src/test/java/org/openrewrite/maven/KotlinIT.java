@@ -35,21 +35,21 @@ class KotlinIT {
     @MavenTest
     void kotlin_in_src_main_java(MavenExecutionResult result) {
         assertThat(result)
-          .isSuccessful()
-          .out()
-          .debug()
-          .anySatisfy(line -> assertThat(line).contains("Scanned 1 kotlin source files in main scope."))
-          .anySatisfy(line -> assertThat(line).contains("org.openrewrite.kotlin.format.AutoFormat"));
+                .isSuccessful()
+                .out()
+                .debug()
+                .anySatisfy(line -> assertThat(line).contains("Scanned 1 kotlin source files in main scope."))
+                .anySatisfy(line -> assertThat(line).contains("org.openrewrite.kotlin.format.AutoFormat"));
     }
 
     @MavenTest
     void kotlin_in_src_main_test(MavenExecutionResult result) {
         assertThat(result)
-          .isSuccessful()
-          .out()
-          .debug()
-          .anySatisfy(line -> assertThat(line).contains("Scanned 1 kotlin source files in test scope."))
-          .anySatisfy(line -> assertThat(line).contains("org.openrewrite.kotlin.format.AutoFormat"));
+                .isSuccessful()
+                .out()
+                .debug()
+                .anySatisfy(line -> assertThat(line).contains("Scanned 1 kotlin source files in test scope."))
+                .anySatisfy(line -> assertThat(line).contains("org.openrewrite.kotlin.format.AutoFormat"));
     }
 
 }

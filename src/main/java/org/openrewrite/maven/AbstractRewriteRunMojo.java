@@ -54,9 +54,9 @@ public class AbstractRewriteRunMojo extends AbstractRewriteBaseRunMojo {
         // is being run on the last project.
         if (!runPerSubmodule && !allProjectsMarked()) {
             getLog().info("REWRITE: Delaying execution to the end of multi-module project for " +
-                project.getGroupId() + ":" +
-                project.getArtifactId()+ ":" +
-                project.getVersion());
+                    project.getGroupId() + ":" +
+                    project.getArtifactId() + ":" +
+                    project.getVersion());
             return;
         }
 
@@ -82,16 +82,16 @@ public class AbstractRewriteRunMojo extends AbstractRewriteBaseRunMojo {
             for (Result result : results.generated) {
                 assert result.getAfter() != null;
                 log(recipeChangeLogLevel, "Generated new file " +
-                                          result.getAfter().getSourcePath().normalize() +
-                                          " by:");
+                        result.getAfter().getSourcePath().normalize() +
+                        " by:");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
             for (Result result : results.deleted) {
                 assert result.getBefore() != null;
                 log(recipeChangeLogLevel, "Deleted file " +
-                                          result.getBefore().getSourcePath().normalize() +
-                                          " by:");
+                        result.getBefore().getSourcePath().normalize() +
+                        " by:");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
@@ -99,16 +99,16 @@ public class AbstractRewriteRunMojo extends AbstractRewriteBaseRunMojo {
                 assert result.getAfter() != null;
                 assert result.getBefore() != null;
                 log(recipeChangeLogLevel, "File has been moved from " +
-                                          result.getBefore().getSourcePath().normalize() + " to " +
-                                          result.getAfter().getSourcePath().normalize() + " by:");
+                        result.getBefore().getSourcePath().normalize() + " to " +
+                        result.getAfter().getSourcePath().normalize() + " by:");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
             for (Result result : results.refactoredInPlace) {
                 assert result.getBefore() != null;
                 log(recipeChangeLogLevel, "Changes have been made to " +
-                                          result.getBefore().getSourcePath().normalize() +
-                                          " by:");
+                        result.getBefore().getSourcePath().normalize() +
+                        " by:");
                 logRecipesThatMadeChanges(result);
                 estimateTimeSaved = estimateTimeSavedSum(result, estimateTimeSaved);
             }
@@ -141,8 +141,8 @@ public class AbstractRewriteRunMojo extends AbstractRewriteBaseRunMojo {
                     File afterParentDir = afterLocation.toFile().getParentFile();
                     // Rename the directory if its name case has been changed, e.g. camel case to lower case.
                     if (afterParentDir.exists() &&
-                        afterParentDir.getAbsolutePath().equalsIgnoreCase(originalParentDir.getAbsolutePath()) &&
-                        !afterParentDir.getAbsolutePath().equals(originalParentDir.getAbsolutePath())) {
+                            afterParentDir.getAbsolutePath().equalsIgnoreCase(originalParentDir.getAbsolutePath()) &&
+                            !afterParentDir.getAbsolutePath().equals(originalParentDir.getAbsolutePath())) {
                         if (!originalParentDir.renameTo(afterParentDir)) {
                             throw new RuntimeException("Unable to rename directory from " + originalParentDir.getAbsolutePath() + " To: " + afterParentDir.getAbsolutePath());
                         }

@@ -27,8 +27,8 @@ final class IgnorableWarnings {
 
     static boolean isNotIgnorable(String warn) {
         return !"Unable to initialize RocksdbMavenPomCache, falling back to InMemoryMavenPomCache".equals(warn) &&
-               !(warn.startsWith("Using credentials of server ") && warn.contains("<repositoryOrigins>")) &&
-               !warn.startsWith("Not applying session authentication to repository ") &&
-               !warn.contains("while a cached not-found from a previous attempt suppresses re-checking");
+                !(warn.startsWith("Using credentials of server ") && warn.contains("<repositoryOrigins>")) &&
+                !warn.startsWith("Not applying session authentication to repository ") &&
+                !warn.contains("while a cached not-found from a previous attempt suppresses re-checking");
     }
 }

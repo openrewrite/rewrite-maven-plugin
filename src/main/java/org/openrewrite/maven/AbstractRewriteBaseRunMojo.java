@@ -134,8 +134,8 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
             Recipe recipe = env.activateRecipes(getActiveRecipes());
             if ("org.openrewrite.Recipe$Noop".equals(recipe.getName())) {
                 getLog().warn("No recipes were activated." +
-                              " Activate a recipe with <activeRecipes><recipe>com.fully.qualified.RecipeClassName</recipe></activeRecipes> in this plugin's <configuration> in your pom.xml," +
-                              " or on the command line with -Drewrite.activeRecipes=com.fully.qualified.RecipeClassName");
+                        " Activate a recipe with <activeRecipes><recipe>com.fully.qualified.RecipeClassName</recipe></activeRecipes> in this plugin's <configuration> in your pom.xml," +
+                        " or on the command line with -Drewrite.activeRecipes=com.fully.qualified.RecipeClassName");
                 return new ResultsContainer(repositoryRoot, emptyList());
             }
 
@@ -177,9 +177,9 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
 
     private static void configureRecipeOptions(Recipe recipe, Set<String> options) throws MojoExecutionException {
         if (recipe instanceof CompositeRecipe ||
-            recipe instanceof DeclarativeRecipe ||
-            recipe instanceof Recipe.DelegatingRecipe ||
-            !recipe.getRecipeList().isEmpty()) {
+                recipe instanceof DeclarativeRecipe ||
+                recipe instanceof Recipe.DelegatingRecipe ||
+                !recipe.getRecipeList().isEmpty()) {
             // We don't (yet) support configuring potentially nested recipes, as recipes might occur more than once,
             // and setting the same value twice might lead to unexpected behavior.
             throw new MojoExecutionException(

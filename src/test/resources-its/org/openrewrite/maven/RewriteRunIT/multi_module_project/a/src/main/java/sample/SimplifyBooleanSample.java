@@ -12,8 +12,7 @@ public class SimplifyBooleanSample {
         boolean even = System.currentTimeMillis() % 2 == 0;
         if (even == true) {
             return false;
-        }
-        else {
+        } else {
             return true;
         }
     }

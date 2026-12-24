@@ -11,9 +11,8 @@ public class SimplifyBooleanSample {
     static boolean isOddMillis() {
         boolean even = System.currentTimeMillis() % 2 == 0;
         if (even == true) {
-                return false;
-        }
-        else {
+            return false;
+        } else {
             return true;
         }
     }
