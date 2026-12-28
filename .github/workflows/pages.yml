@@ -38,7 +38,7 @@ jobs:
           server-username: CODEGENOME_USERNAME
           server-password: CODEGENOME_TOKEN
       - name: site
-        run: ./mvnw --show-version --update-snapshots clean site --file=pom.xml --fail-at-end --batch-mode -Dstyle.color=always -Ddependency-check.skip=true
+        run: ./mvnw --show-version --update-snapshots clean site --file=pom.xml --fail-at-end --batch-mode -Dstyle.color=always
         env:
           # Activates the codegenome profile in pom.xml, which serves the upstream OpenRewrite snapshots.
           CODEGENOME_USERNAME: ${{ secrets.CODEGENOME_USERNAME }}

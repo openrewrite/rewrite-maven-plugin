@@ -523,18 +523,6 @@
                     </execution>
                 </executions>
             </plugin>
-            <plugin>
-                <groupId>org.owasp</groupId>
-                <artifactId>dependency-check-maven</artifactId>
-                <version>13.0.0</version>
-                <configuration>
-                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
-                    <suppressionFiles>
-                        <suppressionFile>suppressions.xml</suppressionFile>
-                    </suppressionFiles>
-                    <retireJsAnalyzerEnabled>false</retireJsAnalyzerEnabled>
-                </configuration>
-            </plugin>
         </plugins>
     </build>
 
