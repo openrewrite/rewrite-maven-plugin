@@ -42,7 +42,7 @@ import java.nio.file.Paths;
 import java.util.*;
 
 @SuppressWarnings("NotNullFieldNotInitialized")
-public abstract class AbstractRewriteMojo extends ConfigurableRewriteMojo {
+abstract class AbstractRewriteMojo extends ConfigurableRewriteMojo {
 
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     protected MavenProject project;

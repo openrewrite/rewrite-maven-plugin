@@ -53,7 +53,7 @@ class MavenMojoProjectParserIsExcludedTest {
             git.add().addFilepattern(".gitignore").call();
             git.commit().setMessage("initial").call();
 
-            assertThat(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("generated.txt")))
+            assertThat(MavenMojoProjectParser.isExcluded(repo, repo.readDirCache(), emptyList(), Path.of("generated.txt")))
                     .as("untracked gitignored file should be excluded")
                     .isTrue();
         }
@@ -72,7 +72,7 @@ class MavenMojoProjectParserIsExcludedTest {
             git.add().addFilepattern(".gitignore").call();
             git.commit().setMessage("add gitignore").call();
 
-            assertThat(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("tracked-ignored.txt")))
+            assertThat(MavenMojoProjectParser.isExcluded(repo, repo.readDirCache(), emptyList(), Path.of("tracked-ignored.txt")))
                     .as("tracked gitignored file should NOT be excluded")
                     .isFalse();
         }
@@ -89,7 +89,7 @@ class MavenMojoProjectParserIsExcludedTest {
             git.add().addFilepattern(".gitignore").call();
             git.commit().setMessage("initial").call();
 
-            assertThat(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("target/output.txt")))
+            assertThat(MavenMojoProjectParser.isExcluded(repo, repo.readDirCache(), emptyList(), Path.of("target/output.txt")))
                     .as("untracked file in gitignored directory should be excluded")
                     .isTrue();
         }
@@ -108,14 +108,14 @@ class MavenMojoProjectParserIsExcludedTest {
             git.add().addFilepattern(".gitignore").call();
             git.commit().setMessage("add gitignore").call();
 
-            assertThat(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("target/output.txt")))
+            assertThat(MavenMojoProjectParser.isExcluded(repo, repo.readDirCache(), emptyList(), Path.of("target/output.txt")))
                     .as("tracked file in gitignored directory should NOT be excluded")
                     .isFalse();
         }
     }
 
     @Test
-    void sharedDirCacheMatchesPerCallResult(@TempDir Path tempDir) throws Exception {
+    void sharedDirCacheIsReusableAcrossPaths(@TempDir Path tempDir) throws Exception {
         try (Git git = Git.init().setDirectory(tempDir.toFile()).call()) {
             Repository repo = git.getRepository();
 
@@ -131,18 +131,15 @@ class MavenMojoProjectParserIsExcludedTest {
 
             assertThat(MavenMojoProjectParser.isExcluded(repo, dirCache, emptyList(), Path.of("generated.txt")))
                     .as("untracked gitignored file, evaluated against a shared DirCache")
-                    .isTrue()
-                    .isEqualTo(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("generated.txt")));
+                    .isTrue();
 
             assertThat(MavenMojoProjectParser.isExcluded(repo, dirCache, emptyList(), Path.of("tracked-ignored.txt")))
                     .as("tracked gitignored file, evaluated against a shared DirCache")
-                    .isFalse()
-                    .isEqualTo(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("tracked-ignored.txt")));
+                    .isFalse();
 
             assertThat(MavenMojoProjectParser.isExcluded(repo, dirCache, emptyList(), Path.of("not-ignored.txt")))
                     .as("non-ignored file, evaluated against a shared DirCache")
-                    .isFalse()
-                    .isEqualTo(MavenMojoProjectParser.isExcluded(repo, emptyList(), Path.of("not-ignored.txt")));
+                    .isFalse();
         }
     }
 
@@ -151,7 +148,7 @@ class MavenMojoProjectParserIsExcludedTest {
         Collection<PathMatcher> matchers = singletonList(
                 FileSystems.getDefault().getPathMatcher("glob:**/secret.properties"));
 
-        assertThat(MavenMojoProjectParser.isExcluded(null, matchers, Path.of("config/secret.properties")))
+        assertThat(MavenMojoProjectParser.isExcluded(null, null, matchers, Path.of("config/secret.properties")))
                 .as("path matching exclusion pattern should be excluded")
                 .isTrue();
     }
@@ -161,7 +158,7 @@ class MavenMojoProjectParserIsExcludedTest {
         Collection<PathMatcher> matchers = singletonList(
                 FileSystems.getDefault().getPathMatcher("glob:**/secret.properties"));
 
-        assertThat(MavenMojoProjectParser.isExcluded(null, matchers, Path.of("config/application.properties")))
+        assertThat(MavenMojoProjectParser.isExcluded(null, null, matchers, Path.of("config/application.properties")))
                 .as("path not matching exclusion pattern should not be excluded")
                 .isFalse();
     }
@@ -173,7 +170,7 @@ class MavenMojoProjectParserIsExcludedTest {
         Collection<PathMatcher> matchers = singletonList(
                 FileSystems.getDefault().getPathMatcher("glob:**/pom.xml"));
 
-        assertThat(MavenMojoProjectParser.isExcluded(null, matchers, Path.of("pom.xml")))
+        assertThat(MavenMojoProjectParser.isExcluded(null, null, matchers, Path.of("pom.xml")))
                 .as("root-level file should match **/pom.xml via leading-slash prefixing")
                 .isTrue();
     }
@@ -185,7 +182,7 @@ class MavenMojoProjectParserIsExcludedTest {
         Collection<PathMatcher> matchers = singletonList(
                 FileSystems.getDefault().getPathMatcher("glob:**/pom.xml"));
 
-        assertThat(MavenMojoProjectParser.isExcluded(null, matchers, Path.of("/pom.xml")))
+        assertThat(MavenMojoProjectParser.isExcluded(null, null, matchers, Path.of("/pom.xml")))
                 .as("root-level file with leading slash should match **/pom.xml directly")
                 .isTrue();
     }
@@ -196,7 +193,7 @@ class MavenMojoProjectParserIsExcludedTest {
         Collection<PathMatcher> matchers = singletonList(
                 FileSystems.getDefault().getPathMatcher("glob:**/pom.xml"));
 
-        assertThat(MavenMojoProjectParser.isExcluded(null, matchers, Path.of("module/pom.xml")))
+        assertThat(MavenMojoProjectParser.isExcluded(null, null, matchers, Path.of("module/pom.xml")))
                 .as("subdirectory file should match **/pom.xml directly")
                 .isTrue();
     }

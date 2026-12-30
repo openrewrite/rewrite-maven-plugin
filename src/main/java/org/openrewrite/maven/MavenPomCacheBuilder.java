@@ -25,14 +25,14 @@ import org.openrewrite.maven.cache.RocksdbMavenPomCache;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class MavenPomCacheBuilder {
+class MavenPomCacheBuilder {
     private final Log logger;
 
-    public MavenPomCacheBuilder(Log logger) {
+    MavenPomCacheBuilder(Log logger) {
         this.logger = logger;
     }
 
-    public MavenPomCache build(@Nullable String pomCacheDirectory) {
+    MavenPomCache build(@Nullable String pomCacheDirectory) {
         if (isJvm64Bit()) {
             try {
                 //Default directory in the RocksdbMavenPomCache is ".rewrite-cache"

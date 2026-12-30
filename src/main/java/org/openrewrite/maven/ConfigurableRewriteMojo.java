@@ -43,7 +43,7 @@ import static java.util.stream.Collectors.toCollection;
 import static org.openrewrite.java.style.CheckstyleConfigLoader.loadCheckstyleConfig;
 
 @SuppressWarnings("FieldMayBeFinal")
-public abstract class ConfigurableRewriteMojo extends AbstractMojo {
+abstract class ConfigurableRewriteMojo extends AbstractMojo {
 
     private static final String CHECKSTYLE_DOCTYPE = "module PUBLIC " +
                                                      "\"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN\" " +
@@ -63,7 +63,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.activeRecipes")
     @Nullable
-    protected LinkedHashSet<String> activeRecipes;
+    private LinkedHashSet<String> activeRecipes;
 
     /**
      * The styles to apply, by the name they are given in their {@code specs.openrewrite.org/v1beta/style} resource.
@@ -71,7 +71,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.activeStyles")
     @Nullable
-    protected LinkedHashSet<String> activeStyles;
+    private LinkedHashSet<String> activeStyles;
 
     /**
      * Whether to cache downloaded POMs and Maven metadata on disk, in {@code pomCacheDirectory}.
@@ -106,13 +106,13 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.checkstyleConfigFile", alias = "checkstyleConfigFile")
     @Nullable
-    protected String checkstyleConfigFile;
+    private String checkstyleConfigFile;
 
     /**
      * Whether to derive the coding style from the configuration of the Checkstyle plugin, when the build uses it.
      */
     @Parameter(property = "rewrite.checkstyleDetectionEnabled", alias = "checkstyleDetectionEnabled", defaultValue = "true")
-    protected boolean checkstyleDetectionEnabled;
+    private boolean checkstyleDetectionEnabled;
 
     /**
      * Paths not to parse, as <a href="https://docs.oracle.com/javase/8/docs/api/java/nio/file/PathMatcher.html">{@code PathMatcher}</a>
@@ -217,7 +217,7 @@ public abstract class ConfigurableRewriteMojo extends AbstractMojo {
     protected MavenSession mavenSession;
 
     @Parameter(defaultValue = "${plugin}", required = true, readonly = true)
-    protected PluginDescriptor pluginDescriptor;
+    private PluginDescriptor pluginDescriptor;
 
     protected enum State {
         SKIPPED,

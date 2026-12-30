@@ -25,7 +25,7 @@ class MavenLoggingResolutionEventListener implements ResolutionEventListener {
 
     private final Log logger;
 
-    public MavenLoggingResolutionEventListener(Log logger) {
+    MavenLoggingResolutionEventListener(Log logger) {
         this.logger = logger;
     }
 

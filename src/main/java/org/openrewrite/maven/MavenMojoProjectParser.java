@@ -100,8 +100,6 @@ import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 import static org.openrewrite.PathUtils.separatorsToUnix;
 import static org.openrewrite.Tree.randomId;
-import static org.openrewrite.maven.MavenMojoProjectParser.MavenScope.MAIN;
-import static org.openrewrite.maven.MavenMojoProjectParser.MavenScope.TEST;
 import static org.openrewrite.tree.ParsingExecutionContextView.view;
 
 // -----------------------------------------------------------------------------------------------------------------
@@ -119,7 +117,7 @@ import static org.openrewrite.tree.ParsingExecutionContextView.view;
 // GitProvenance - If the project exists in the context of a git repository, all source files (for all modules) will have the same GitProvenance.
 // JavaSourceSet - All Java source files and all resource files that exist in src/main or src/test will have a JavaSourceSet marker assigned to them.
 // -----------------------------------------------------------------------------------------------------------------
-public class MavenMojoProjectParser {
+class MavenMojoProjectParser {
 
     private static final String MVN_JVM_CONFIG = ".mvn/jvm.config";
     private static final String MVN_MAVEN_CONFIG = ".mvn/maven.config";
@@ -151,7 +149,7 @@ public class MavenMojoProjectParser {
     private final boolean runPerSubmodule;
 
     @SuppressWarnings("BooleanParameter")
-    public MavenMojoProjectParser(Log logger, Path baseDir, boolean pomCacheEnabled, @Nullable String pomCacheDirectory, RuntimeInformation runtime, boolean skipMavenParsing, Collection<String> exclusions, Collection<String> plainTextMasks, int sizeThresholdMb, MavenSession session, SettingsDecrypter settingsDecrypter, boolean runPerSubmodule) {
+    MavenMojoProjectParser(Log logger, Path baseDir, boolean pomCacheEnabled, @Nullable String pomCacheDirectory, RuntimeInformation runtime, boolean skipMavenParsing, Collection<String> exclusions, Collection<String> plainTextMasks, int sizeThresholdMb, MavenSession session, SettingsDecrypter settingsDecrypter, boolean runPerSubmodule) {
         this.logger = logger;
         this.baseDir = baseDir;
         this.repository = getRepository(baseDir);
@@ -167,10 +165,6 @@ public class MavenMojoProjectParser {
         this.runPerSubmodule = runPerSubmodule;
     }
 
-    protected JavaTypeCache createTypeCache() {
-        return new JavaTypeCache();
-    }
-
     Stream<SourceFile> listSourceFiles(MavenProject mavenProject,
                                        ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException, MojoFailureException {
         if (runPerSubmodule) {
@@ -178,7 +172,7 @@ public class MavenMojoProjectParser {
             List<Marker> projectProvenance = generateProvenance(mavenProject);
             Xml.Document maven = parseMaven(singletonList(mavenProject), singletonMap(mavenProject, projectProvenance), ctx)
                     .get(mavenProject);
-            return listSourceFiles(mavenProject, maven, projectProvenance, Arrays.asList(MAIN, TEST), ctx);
+            return listSourceFiles(mavenProject, maven, projectProvenance, ctx);
         }
         //If running across all projects, iterate and parse source files from each project
         Map<MavenProject, List<Marker>> projectProvenances = mavenSession.getProjects().stream()
@@ -189,15 +183,15 @@ public class MavenMojoProjectParser {
               List<Marker> projectProvenance = projectProvenances.get(project);
               try {
                   Xml.@Nullable Document maven = projectMap.get(project);
-                  return listSourceFiles(project, maven, projectProvenance, Arrays.asList(MAIN, TEST), ctx);
+                  return listSourceFiles(project, maven, projectProvenance, ctx);
               } catch (DependencyResolutionRequiredException | MojoExecutionException e) {
                   throw sneakyThrow(e);
               }
           });
     }
 
-    private Stream<SourceFile> listSourceFiles(MavenProject mavenProject, Xml.@Nullable Document maven, List<Marker> projectProvenance, List<MavenScope> scopes,
-                ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException {
+    private Stream<SourceFile> listSourceFiles(MavenProject mavenProject, Xml.@Nullable Document maven, List<Marker> projectProvenance,
+                                               ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException {
         Stream<SourceFile> sourceFiles = Stream.empty();
         Set<Path> parsedPaths = new HashSet<>();
 
@@ -221,12 +215,8 @@ public class MavenMojoProjectParser {
         parsedPaths.addAll(listKotlinSources(mavenProject, "test-compile", mavenProject.getBuild().getTestSourceDirectory()));
         parsedPaths.addAll(listGroovySources(mavenProject, mavenProject.getExecutionProject().getTestCompileSourceRoots()));
 
-        if (scopes.contains(MAIN)) {
-            sourceFiles = Stream.concat(sourceFiles, processMainSources(mavenProject, javaParserBuilder.clone(), kotlinParserBuilder.clone(), groovyParserBuilder.clone(), parsedPaths, ctx));
-        }
-        if (scopes.contains(TEST)) {
-            sourceFiles = Stream.concat(sourceFiles, processTestSources(mavenProject, javaParserBuilder.clone(), kotlinParserBuilder.clone(), groovyParserBuilder.clone(), parsedPaths, ctx));
-        }
+        sourceFiles = Stream.concat(sourceFiles, processMainSources(mavenProject, javaParserBuilder.clone(), kotlinParserBuilder.clone(), groovyParserBuilder.clone(), parsedPaths, ctx));
+        sourceFiles = Stream.concat(sourceFiles, processTestSources(mavenProject, javaParserBuilder.clone(), kotlinParserBuilder.clone(), groovyParserBuilder.clone(), parsedPaths, ctx));
         Collection<PathMatcher> exclusionMatchers = exclusions.stream()
                 .map(pattern -> baseDir.getFileSystem().getPathMatcher("glob:" + pattern))
                 .collect(toList());
@@ -260,18 +250,6 @@ public class MavenMojoProjectParser {
         return dirCache;
     }
 
-    static boolean isExcluded(org.openrewrite.jgit.lib.@Nullable Repository repository, Collection<PathMatcher> exclusionMatchers, Path path) {
-        DirCache dirCache = null;
-        if (repository != null) {
-            try {
-                dirCache = repository.readDirCache();
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-        return isExcluded(repository, dirCache, exclusionMatchers, path);
-    }
-
     static boolean isExcluded(org.openrewrite.jgit.lib.@Nullable Repository repository, @Nullable DirCache dirCache, Collection<PathMatcher> exclusionMatchers, Path path) {
         for (PathMatcher excluded : exclusionMatchers) {
             if (excluded.matches(path)) {
@@ -293,11 +271,6 @@ public class MavenMojoProjectParser {
             return GitIgnore.isIgnoredAndUntracked(repository, dirCache, separatorsToUnix(path.toString()));
         }
         return false;
-    }
-
-    public enum MavenScope {
-        MAIN,
-        TEST
     }
 
     static Optional<Charset> getCharset(MavenProject mavenProject) {
@@ -527,7 +500,7 @@ public class MavenMojoProjectParser {
                 .distinct()
                 .map(Paths::get)
                 .collect(toList());
-        JavaTypeCache typeCache = createTypeCache();
+        JavaTypeCache typeCache = new JavaTypeCache();
         javaParserBuilder.classpath(dependencies).typeCache(typeCache);
         kotlinParserBuilder.classpath(dependencies).typeCache(typeCache);
         groovyParserBuilder.classpath(dependencies).typeCache(typeCache);
@@ -619,7 +592,7 @@ public class MavenMojoProjectParser {
                 .distinct()
                 .map(Paths::get)
                 .collect(toList());
-        JavaTypeCache typeCache = createTypeCache();
+        JavaTypeCache typeCache = new JavaTypeCache();
         javaParserBuilder.classpath(testDependencies).typeCache(typeCache);
         kotlinParserBuilder.classpath(testDependencies).typeCache(typeCache);
         groovyParserBuilder.classpath(testDependencies).typeCache(typeCache);
@@ -1127,7 +1100,7 @@ public class MavenMojoProjectParser {
         return sourceFiles;
     }
 
-    protected Stream<SourceFile> parseNonProjectResources(MavenProject mavenProject, Set<Path> parsedPaths, ExecutionContext ctx) {
+    private Stream<SourceFile> parseNonProjectResources(MavenProject mavenProject, Set<Path> parsedPaths, ExecutionContext ctx) {
         //Collect any additional yaml/properties/xml files that are NOT already in a source set.
         OmniParser omniParser = omniParser(parsedPaths, mavenProject);
         List<Path> accepted = omniParser.acceptedPaths(baseDir, mavenProject.getBasedir().toPath());

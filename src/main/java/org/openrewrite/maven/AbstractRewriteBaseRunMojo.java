@@ -15,7 +15,6 @@
  */
 package org.openrewrite.maven;
 
-import io.micrometer.core.instrument.Metrics;
 import org.apache.maven.artifact.DependencyResolutionRequiredException;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -55,7 +54,7 @@ import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
-public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
+abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
 
     /**
      * Whether to export the data tables that recipes produce as CSV files, to {@code target/rewrite/datatables}.
@@ -70,7 +69,7 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
      */
     @Parameter(property = "rewrite.options")
     @Nullable
-    protected LinkedHashSet<String> options;
+    private LinkedHashSet<String> options;
 
     /**
      * The level to log the changes that recipes make at: {@code ERROR}, {@code WARN}, {@code INFO} or {@code DEBUG}.
@@ -100,7 +99,7 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
      * Many Gradle builds co-locate the build root with the git repository root, but that is not required.
      * If no git repository can be located in any folder containing the build, the build root will be returned.
      */
-    protected Path repositoryRoot() {
+    private Path repositoryRoot() {
         Path buildRoot = getBuildRoot();
         Path maybeBaseDir = buildRoot;
         while (maybeBaseDir != null && !Files.exists(maybeBaseDir.resolve(".git"))) {
@@ -113,11 +112,7 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
     }
 
     protected ResultsContainer listResults(ExecutionContext ctx) throws MojoExecutionException, MojoFailureException {
-        try (MeterRegistryProvider meterRegistryProvider = new MeterRegistryProvider(getLog(), null)) {
-            if (!Metrics.globalRegistry.getRegistries().contains(meterRegistryProvider.registry())) {
-                Metrics.addRegistry(meterRegistryProvider.registry());
-            }
-
+        try {
             Path repositoryRoot = repositoryRoot();
             getLog().info(String.format("Using active recipe(s) %s", getActiveRecipes()));
             getLog().info(String.format("Using active styles(s) %s", getActiveStyles()));
@@ -166,8 +161,6 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
             LargeSourceSet sourceSet = loadSourceSet(repositoryRoot, env, ctx);
 
             List<Result> results = runRecipe(recipe, sourceSet, ctx);
-
-            Metrics.removeRegistry(meterRegistryProvider.registry());
 
             return new ResultsContainer(repositoryRoot, results);
         } catch (DependencyResolutionRequiredException e) {
@@ -241,7 +234,7 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
                 String.format("Unable to convert option: %s value: %s to type: %s", name, optionValue, type));
     }
 
-    protected LargeSourceSet loadSourceSet(Path repositoryRoot, Environment env, ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException, MojoFailureException {
+    private LargeSourceSet loadSourceSet(Path repositoryRoot, Environment env, ExecutionContext ctx) throws DependencyResolutionRequiredException, MojoExecutionException, MojoFailureException {
         List<NamedStyles> styles = loadStyles(project, env);
 
         //Parse and collect source files from each project in the maven session.
@@ -252,7 +245,7 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
         return new InMemoryLargeSourceSet(sourceFileList);
     }
 
-    protected List<Result> runRecipe(Recipe recipe, LargeSourceSet sourceSet, ExecutionContext ctx) {
+    private List<Result> runRecipe(Recipe recipe, LargeSourceSet sourceSet, ExecutionContext ctx) {
         getLog().info("Running recipe(s)...");
 
         CsvDataTableStore csvDataTableStore = null;
@@ -338,14 +331,14 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
         return jarUrl.toString().replaceAll("/[^/]+/[^/]+\\.jar", "");
     }
 
-    public static class ResultsContainer {
+    static class ResultsContainer {
         final Path projectRoot;
         final List<Result> generated = new ArrayList<>();
         final List<Result> deleted = new ArrayList<>();
         final List<Result> moved = new ArrayList<>();
         final List<Result> refactoredInPlace = new ArrayList<>();
 
-        public ResultsContainer(Path projectRoot, Collection<Result> results) {
+        ResultsContainer(Path projectRoot, Collection<Result> results) {
             this.projectRoot = projectRoot;
             for (Result result : results) {
                 if (result.getBefore() == null && result.getAfter() == null) {
@@ -369,7 +362,7 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
             }
         }
 
-        public @Nullable RuntimeException getFirstException() {
+        @Nullable RuntimeException getFirstException() {
             for (Result result : generated) {
                 for (RuntimeException error : getRecipeErrors(result)) {
                     return error;
@@ -410,18 +403,18 @@ public abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
             return exceptions;
         }
 
-        public Path getProjectRoot() {
+        Path getProjectRoot() {
             return projectRoot;
         }
 
-        public boolean isNotEmpty() {
+        boolean isNotEmpty() {
             return !generated.isEmpty() || !deleted.isEmpty() || !moved.isEmpty() || !refactoredInPlace.isEmpty();
         }
 
         /**
          * List directories that are empty as a result of applying recipe changes
          */
-        public List<Path> newlyEmptyDirectories() {
+        List<Path> newlyEmptyDirectories() {
             Set<Path> maybeEmptyDirectories = new LinkedHashSet<>();
             for (Result result : moved) {
                 assert result.getBefore() != null;
