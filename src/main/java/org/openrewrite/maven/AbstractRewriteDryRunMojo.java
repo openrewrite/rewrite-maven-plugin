@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  * <p>
  * Generate warnings to the console for any recipe that would make changes, but do not make changes.
  */
-public class AbstractRewriteDryRunMojo extends AbstractRewriteBaseRunMojo {
+abstract class AbstractRewriteDryRunMojo extends AbstractRewriteBaseRunMojo {
 
     /**
      * The directory to write {@code rewrite.patch} to. Defaults to {@code target/rewrite} in the top-level project,

@@ -15,7 +15,7 @@
  */
 package org.openrewrite.maven;
 
-public enum LogLevel {
+enum LogLevel {
     DEBUG,
     INFO,
     WARN,

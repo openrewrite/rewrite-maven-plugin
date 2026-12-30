@@ -46,7 +46,7 @@ import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static java.util.stream.Collectors.toList;
 
-public class ArtifactResolver {
+class ArtifactResolver {
     private static final Pattern PRE_RELEASE = Pattern.compile(
             "(?i).*[.-](snapshot|alpha|beta|preview|ea|m[.-]?\\d+|rc|cr)(?![a-z]).*");
 
@@ -54,13 +54,13 @@ public class ArtifactResolver {
     private final RepositorySystemSession repositorySystemSession;
     private final List<RemoteRepository> remoteRepositories;
 
-    public ArtifactResolver(RepositorySystem repositorySystem, MavenSession session) {
+    ArtifactResolver(RepositorySystem repositorySystem, MavenSession session) {
         this.repositorySystem = repositorySystem;
         this.repositorySystemSession = session.getRepositorySession();
         this.remoteRepositories = RepositoryUtils.toRepos(session.getCurrentProject().getRemoteArtifactRepositories());
     }
 
-    public Artifact createArtifact(String coordinates) throws MojoExecutionException {
+    Artifact createArtifact(String coordinates) throws MojoExecutionException {
         String[] parts = coordinates.split(":");
         if (parts.length < 3) {
             throw new MojoExecutionException("Must include at least groupId:artifactId:version in artifact coordinates" + coordinates);
@@ -69,7 +69,7 @@ public class ArtifactResolver {
         return new DefaultArtifact(parts[0], parts[1], null, "jar", parts[2]);
     }
 
-    public Artifact resolveArtifact(Artifact artifact) throws MojoExecutionException {
+    Artifact resolveArtifact(Artifact artifact) throws MojoExecutionException {
         try {
             ArtifactRequest request = new ArtifactRequest(resolveVersionRange(artifact), remoteRepositories, null);
             return repositorySystem.resolveArtifact(repositorySystemSession, request).getArtifact();
@@ -112,7 +112,7 @@ public class ArtifactResolver {
         return exception;
     }
 
-    public Set<Artifact> resolveArtifactsAndDependencies(Set<Artifact> artifacts) throws MojoExecutionException {
+    Set<Artifact> resolveArtifactsAndDependencies(Set<Artifact> artifacts) throws MojoExecutionException {
         if (artifacts.isEmpty()) {
             return emptySet();
         }

@@ -31,7 +31,7 @@ import static java.nio.file.Files.exists;
 /**
  * Base mojo for rewrite:typetable and rewrite:testTypetable.
  */
-public abstract class AbstractRewriteTypeTableMojo extends AbstractRewriteMojo {
+abstract class AbstractRewriteTypeTableMojo extends AbstractRewriteMojo {
 
     protected abstract String getResourceDirectory();
 
