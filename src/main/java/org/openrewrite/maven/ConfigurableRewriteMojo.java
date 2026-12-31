@@ -63,7 +63,7 @@ abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.activeRecipes")
     @Nullable
-    private LinkedHashSet<String> activeRecipes;
+    private Set<String> activeRecipes;
 
     /**
      * The styles to apply, by the name they are given in their {@code specs.openrewrite.org/v1beta/style} resource.
@@ -71,7 +71,7 @@ abstract class ConfigurableRewriteMojo extends AbstractMojo {
      */
     @Parameter(property = "rewrite.activeStyles")
     @Nullable
-    private LinkedHashSet<String> activeStyles;
+    private Set<String> activeStyles;
 
     /**
      * Whether to cache downloaded POMs and Maven metadata on disk, in {@code pomCacheDirectory}.

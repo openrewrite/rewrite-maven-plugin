@@ -69,7 +69,7 @@ abstract class AbstractRewriteBaseRunMojo extends AbstractRewriteMojo {
      */
     @Parameter(property = "rewrite.options")
     @Nullable
-    private LinkedHashSet<String> options;
+    private Set<String> options;
 
     /**
      * The level to log the changes that recipes make at: {@code ERROR}, {@code WARN}, {@code INFO} or {@code DEBUG}.
